@@ -1,74 +1,1084 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="tr">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#0b0d12">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="description" content="Ökkeş Naz – robot arkadaşın: yüz ifadeleri, hava durumu, saat, sohbet ve günlük.">
-  <title>Ökkeş Naz</title>
-  <link rel="manifest" href="manifest.webmanifest">
-  <link rel="icon" href="icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="css/style.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#dc2626">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Ökkeş Naz">
+    <title>Ökkeş Naz — Akıllı Masaüstü Robot & Asistan</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0d0f14;
+            color: #f4f4f5;
+            margin: 0;
+            overflow: hidden;
+            height: 100dvh;
+            display: flex;
+            flex-direction: column;
+        }
+        .font-mono-tech { font-family: 'JetBrains Mono', monospace; }
+        .app-grid {
+            background-image:
+                linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+            background-size: 26px 26px;
+        }
+        .red-enclosure {
+            background: linear-gradient(155deg, #ef4444 0%, #dc2626 55%, #991b1b 100%);
+            box-shadow:
+                0 24px 42px -12px rgba(0, 0, 0, 0.85),
+                inset 0 2px 5px rgba(255, 200, 200, 0.4),
+                inset 0 -8px 16px rgba(69, 10, 10, 0.7);
+            transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1);
+            will-change: transform;
+        }
+        .layer-lines {
+            background-image: repeating-linear-gradient(
+                0deg,
+                rgba(255, 255, 255, 0.03) 0px,
+                rgba(255, 255, 255, 0.03) 1px,
+                transparent 1px,
+                transparent 3px
+            );
+        }
+        .oled-bezel {
+            background: #080a0d;
+            box-shadow: inset 0 4px 12px rgba(0, 0, 0, 0.98), 0 1px 1px rgba(255, 255, 255, 0.15);
+        }
+        .oled-screen {
+            background: #03070b;
+            box-shadow: inset 0 0 20px rgba(56, 189, 248, 0.12);
+            position: relative;
+            overflow: hidden;
+        }
+        .touch-active {
+            background: rgba(56, 189, 248, 0.25) !important;
+            border-color: rgba(56, 189, 248, 0.8) !important;
+            box-shadow: 0 -6px 20px rgba(56, 189, 248, 0.55);
+        }
+        .pet-squish {
+            transform: scaleY(0.955) scaleX(1.028) translateY(3px);
+        }
+        @keyframes shakeBox {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            15% { transform: translate(-11px, -3px) rotate(-6deg); }
+            30% { transform: translate(11px, 3px) rotate(6deg); }
+            45% { transform: translate(-9px, -2px) rotate(-4.5deg); }
+            60% { transform: translate(9px, 2px) rotate(4.5deg); }
+            75% { transform: translate(-5px, -1px) rotate(-2.5deg); }
+        }
+        .animate-shake {
+            animation: shakeBox 0.52s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+        }
+        .scroll-clean::-webkit-scrollbar { width: 4px; }
+        .scroll-clean::-webkit-scrollbar-track { background: transparent; }
+        .scroll-clean::-webkit-scrollbar-thumb { background: #27272a; border-radius: 4px; }
+    </style>
 </head>
-<body>
-  <main class="robot-app">
+<body class="app-grid select-none">
 
-    <header class="top">
-      <div class="avatar" aria-hidden="true">🤖</div>
-      <div class="who">
-        <div class="name-row">
-          <h1 id="name">Ökkeş Naz</h1>
-          <span id="stage" class="badge">Evre 1</span>
+    <!-- ÜST UYGULAMA BARI -->
+    <header class="shrink-0 bg-[#12151c]/95 border-b border-zinc-800/90 px-4 py-2.5 flex items-center justify-between gap-2 z-20 backdrop-blur-md">
+        <div class="flex items-center gap-2.5 min-w-0">
+            <div class="w-9 h-9 rounded-2xl bg-gradient-to-br from-rose-500 to-red-700 flex items-center justify-center text-lg shadow-lg shrink-0">
+                🤖
+            </div>
+            <div class="min-w-0">
+                <div class="flex items-center gap-2">
+                    <h1 class="text-sm font-extrabold tracking-tight text-white truncate">Ökkeş Naz</h1>
+                    <span id="stageBadge" class="text-[10px] font-mono-tech font-semibold px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-400 border border-sky-500/30 shrink-0">
+                        Evre 1: Bebek
+                    </span>
+                </div>
+                <div class="flex items-center gap-2 text-[11px] font-mono-tech text-zinc-400">
+                    <span id="topLove">❤️ 80%</span>
+                    <span>•</span>
+                    <span id="topBat">🔋 92%</span>
+                    <span>•</span>
+                    <span id="topXp" class="text-amber-400">XP 120</span>
+                </div>
+            </div>
         </div>
-        <div class="stats">
-          <span id="love">❤️ 80%</span> · <span id="battery">🔋 92%</span> · <span id="xp" class="xp">XP 120</span>
+
+        <div class="flex items-center gap-1.5 shrink-0">
+            <button id="btnMute" class="w-9 h-9 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 flex items-center justify-center text-sm transition active:scale-95 cursor-pointer" title="Sesi Aç/Kapat">
+                <span id="muteIcon">🔊</span>
+            </button>
+            <button id="btnPwaInfo" class="w-9 h-9 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 flex items-center justify-center text-sm transition active:scale-95 cursor-pointer" title="GitHub & Telefona Kurulum">
+                <span>📲</span>
+            </button>
         </div>
-      </div>
-      <button id="soundBtn" class="icon-btn" type="button" aria-label="Sesi kapat">🔊</button>
     </header>
 
-    <div id="hint" class="hint" role="status" aria-live="polite">
-      Başını okşa, ekrana dokun veya aşağıdaki düğmeleri kullan.
-    </div>
+    <!-- ANA İÇERİK ALANI -->
+    <main class="flex-1 overflow-hidden relative">
 
-    <section class="frame" aria-label="Ökkeş Naz'ın yüzü">
-      <span class="tag">Simülasyon · ESP32'ye hazır</span>
-      <div id="screen" class="screen"></div>
-    </section>
+        <!-- SEKME 1: ÖKKEŞ NAZ -->
+        <section id="tabRobot" class="h-full overflow-y-auto scroll-clean px-4 py-3 flex flex-col items-center justify-between gap-3 max-w-lg mx-auto">
+            
+            <!-- Canlı Durum Mesajı -->
+            <div id="statusMsg" class="w-full text-center px-4 py-2 rounded-2xl bg-zinc-900/90 border border-zinc-800/90 text-xs text-zinc-300 shadow">
+                👆 Başını okşa, çok salla (midesi bulanır!) veya aşağıdaki duyguları dene
+            </div>
 
-    <div class="grid">
-      <button class="btn sev" type="button" data-action="sev"><span class="i">💗</span>Sev</button>
-      <button class="btn salla" type="button" data-action="salla"><span class="i">😮</span>Salla</button>
-      <button class="btn konus" type="button" data-action="konus"><span class="i">🎙️</span>Konuş</button>
-      <button class="btn sarj" type="button" data-action="sarj" aria-pressed="false"><span class="i">⚡</span>Şarj</button>
-      <button class="btn hava" type="button" data-action="hava"><span class="i">🌤️</span>Hava</button>
-      <button class="btn saat" type="button" data-action="saat"><span class="i">🕒</span>Saat</button>
-      <button class="btn uyut" type="button" data-action="uyut" aria-pressed="false"><span class="i">💤</span>Uyut</button>
-      <button class="btn takip" type="button" data-action="takip" aria-pressed="true"><span class="i">👀</span>Takip</button>
-    </div>
+            <!-- KIRMIZI KUTU GÖVDESİ -->
+            <div class="relative flex flex-col items-center justify-center my-auto py-1">
+                <div id="touchPad" class="w-56 h-9 -mb-3.5 z-20 rounded-t-3xl border border-transparent flex items-center justify-center cursor-grab active:cursor-grabbing transition-all duration-150">
+                    <span class="px-3 py-0.5 rounded-full bg-zinc-950/80 border border-zinc-700/80 text-[10px] font-mono-tech text-zinc-300 tracking-wider uppercase backdrop-blur">
+                        TTP223B • Okşa
+                    </span>
+                </div>
 
-    <nav class="tabs" role="tablist" aria-label="Bölümler">
-      <button class="tab active" type="button" role="tab" aria-selected="true" data-tab="home"><span class="i">🤖</span>Ökkeş</button>
-      <button class="tab" type="button" role="tab" aria-selected="false" data-tab="chat"><span class="i">✨</span>Asistan</button>
-      <button class="tab" type="button" role="tab" aria-selected="false" data-tab="diary"><span class="i">📓</span>Günlük</button>
-      <button class="tab" type="button" role="tab" aria-selected="false" data-tab="system"><span class="i">⚙️</span>Sistem</button>
+                <div id="robotBox" class="red-enclosure layer-lines w-72 h-52 sm:w-80 sm:h-56 rounded-[2.2rem] p-5 flex items-center justify-center relative z-10">
+                    <div class="flex flex-col gap-1 absolute left-2.5 top-1/2 -translate-y-1/2 opacity-50">
+                        <span class="w-1 h-1 rounded-full bg-black"></span>
+                        <span class="w-1 h-1 rounded-full bg-black"></span>
+                        <span class="w-1 h-1 rounded-full bg-black"></span>
+                    </div>
+                    <div id="chargeLed" class="w-1.5 h-4 rounded-full bg-zinc-800 border border-zinc-700 absolute right-2 top-1/2 -translate-y-1/2 transition-all"></div>
+
+                    <div class="oled-bezel w-full h-full rounded-[1.5rem] p-3 flex items-center justify-center">
+                        <div id="screenWrap" class="oled-screen w-full h-full rounded-[1.1rem] cursor-pointer">
+                            <canvas id="oledCanvas" class="w-full h-full block"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="w-60 h-4 bg-black/60 rounded-full blur-md -mt-1.5 pointer-events-none"></div>
+            </div>
+
+            <!-- Hızlı Aksiyon & Duygu Butonları -->
+            <div class="w-full space-y-2 pb-1">
+                <div class="grid grid-cols-4 gap-1.5">
+                    <button id="btnPet" class="bg-rose-600/90 hover:bg-rose-500 active:scale-95 text-white text-[11px] font-semibold py-2 rounded-2xl flex flex-col items-center gap-0.5 shadow transition cursor-pointer">
+                        <span class="text-base">❤️</span><span>Sev</span>
+                    </button>
+                    <button id="btnShake" class="bg-amber-600/90 hover:bg-amber-500 active:scale-95 text-white text-[11px] font-semibold py-2 rounded-2xl flex flex-col items-center gap-0.5 shadow transition cursor-pointer">
+                        <span class="text-base">🫨</span><span>Salla</span>
+                    </button>
+                    <button id="btnClean" class="bg-lime-600/90 hover:bg-lime-500 active:scale-95 text-white text-[11px] font-semibold py-2 rounded-2xl flex flex-col items-center gap-0.5 shadow transition cursor-pointer">
+                        <span class="text-base">🧻</span><span>Temizle</span>
+                    </button>
+                    <button id="btnVoice" class="bg-cyan-600/90 hover:bg-cyan-500 active:scale-95 text-white text-[11px] font-semibold py-2 rounded-2xl flex flex-col items-center gap-0.5 shadow transition cursor-pointer">
+                        <span class="text-base">🎙️</span><span>Konuş</span>
+                    </button>
+                </div>
+                <div class="grid grid-cols-4 gap-1.5">
+                    <button id="btnAngry" class="bg-zinc-800 hover:bg-zinc-700 border border-zinc-700/80 active:scale-95 text-red-400 text-[11px] font-medium py-1.5 rounded-2xl flex flex-col items-center gap-0.5 transition cursor-pointer">
+                        <span>😠</span><span>Kızdır</span>
+                    </button>
+                    <button id="btnSad" class="bg-zinc-800 hover:bg-zinc-700 border border-zinc-700/80 active:scale-95 text-sky-400 text-[11px] font-medium py-1.5 rounded-2xl flex flex-col items-center gap-0.5 transition cursor-pointer">
+                        <span>😢</span><span>Üz</span>
+                    </button>
+                    <button id="btnShock" class="bg-zinc-800 hover:bg-zinc-700 border border-zinc-700/80 active:scale-95 text-amber-300 text-[11px] font-medium py-1.5 rounded-2xl flex flex-col items-center gap-0.5 transition cursor-pointer">
+                        <span>😳</span><span>Şaşırt</span>
+                    </button>
+                    <button id="btnPuke" class="bg-zinc-800 hover:bg-zinc-700 border border-zinc-700/80 active:scale-95 text-lime-400 text-[11px] font-medium py-1.5 rounded-2xl flex flex-col items-center gap-0.5 transition cursor-pointer">
+                        <span>🤮</span><span>Kus</span>
+                    </button>
+                </div>
+                <div class="grid grid-cols-4 gap-1.5">
+                    <button id="btnWeather" class="bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 active:scale-95 text-zinc-200 text-[11px] font-medium py-1.5 rounded-2xl flex items-center justify-center gap-1 transition cursor-pointer">
+                        <span>🌤️</span><span>Hava</span>
+                    </button>
+                    <button id="btnClock" class="bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 active:scale-95 text-zinc-200 text-[11px] font-medium py-1.5 rounded-2xl flex items-center justify-center gap-1 transition cursor-pointer">
+                        <span>🕒</span><span>Saat</span>
+                    </button>
+                    <button id="btnCharge" class="bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 active:scale-95 text-emerald-400 text-[11px] font-medium py-1.5 rounded-2xl flex items-center justify-center gap-1 transition cursor-pointer">
+                        <span>⚡</span><span>Şarj</span>
+                    </button>
+                    <button id="btnSleep" class="bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 active:scale-95 text-zinc-300 text-[11px] font-medium py-1.5 rounded-2xl flex items-center justify-center gap-1 transition cursor-pointer">
+                        <span id="sleepIcon">💤</span><span id="sleepLabel">Uyut</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- SEKME 2: AI ASİSTAN -->
+        <section id="tabAssistant" class="hidden h-full flex flex-col max-w-lg mx-auto px-4 py-3 gap-3">
+            <div class="flex items-center justify-between bg-zinc-900/90 border border-zinc-800 rounded-2xl px-3.5 py-2.5 shrink-0">
+                <div>
+                    <h2 class="text-xs font-bold text-white">Ökkeş Naz Asistan</h2>
+                    <p class="text-[11px] text-zinc-400">Hava durumu, saat, şaka veya sohbet için yaz</p>
+                </div>
+                <span class="text-[10px] font-mono-tech px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">Çevrimiçi</span>
+            </div>
+
+            <div class="flex gap-1.5 overflow-x-auto pb-1 shrink-0 scroll-clean">
+                <button data-q="Nasılsın?" class="quick-q shrink-0 bg-zinc-800/90 hover:bg-zinc-700 border border-zinc-700 text-zinc-200 text-[11px] px-3 py-1.5 rounded-xl cursor-pointer">Nasılsın?</button>
+                <button data-q="Hava nasıl?" class="quick-q shrink-0 bg-zinc-800/90 hover:bg-zinc-700 border border-zinc-700 text-zinc-200 text-[11px] px-3 py-1.5 rounded-xl cursor-pointer">Hava nasıl?</button>
+                <button data-q="Saat kaç?" class="quick-q shrink-0 bg-zinc-800/90 hover:bg-zinc-700 border border-zinc-700 text-zinc-200 text-[11px] px-3 py-1.5 rounded-xl cursor-pointer">Saat kaç?</button>
+                <button data-q="Bana bir şaka yap" class="quick-q shrink-0 bg-zinc-800/90 hover:bg-zinc-700 border border-zinc-700 text-zinc-200 text-[11px] px-3 py-1.5 rounded-xl cursor-pointer">Şaka yap</button>
+                <button data-q="İyi geceler" class="quick-q shrink-0 bg-zinc-800/90 hover:bg-zinc-700 border border-zinc-700 text-zinc-200 text-[11px] px-3 py-1.5 rounded-xl cursor-pointer">İyi geceler</button>
+            </div>
+
+            <div id="chatBox" class="flex-1 overflow-y-auto scroll-clean space-y-2.5 pr-1"></div>
+
+            <form id="chatForm" class="flex gap-2 shrink-0 pb-1">
+                <input id="chatInput" type="text" placeholder="Ökkeş Naz'a bir şey yaz..." autocomplete="off" class="flex-1 bg-zinc-900 border border-zinc-700 focus:border-rose-500 rounded-2xl px-3.5 py-2.5 text-xs text-white outline-none transition">
+                <button type="submit" class="bg-rose-600 hover:bg-rose-500 active:scale-95 text-white text-xs font-semibold px-4 rounded-2xl shadow transition cursor-pointer">
+                    Gönder
+                </button>
+            </form>
+        </section>
+
+        <!-- SEKME 3: GÜNLÜK -->
+        <section id="tabJournal" class="hidden h-full flex flex-col max-w-lg mx-auto px-4 py-3 gap-3">
+            <div class="bg-zinc-900/90 border border-zinc-800 rounded-2xl p-3.5 shrink-0">
+                <h2 class="text-xs font-bold text-white">Akşam Günlüğü & Notlar</h2>
+                <p class="text-[11px] text-zinc-400 mt-0.5">Her akşam notunu ekle, tamamladıklarının üstüne tıkla.</p>
+            </div>
+
+            <form id="noteForm" class="flex gap-2 shrink-0">
+                <input id="noteInput" type="text" placeholder="Yeni akşam notu veya görev..." autocomplete="off" class="flex-1 bg-zinc-900 border border-zinc-700 focus:border-cyan-500 rounded-2xl px-3.5 py-2.5 text-xs text-white outline-none transition">
+                <button type="submit" class="bg-cyan-600 hover:bg-cyan-500 active:scale-95 text-white text-xs font-semibold px-4 rounded-2xl shadow transition cursor-pointer">
+                    Ekle
+                </button>
+            </form>
+
+            <div id="notesList" class="flex-1 overflow-y-auto scroll-clean space-y-2 pb-2"></div>
+        </section>
+
+        <!-- SEKME 4: SİSTEM -->
+        <section id="tabSystem" class="hidden h-full overflow-y-auto scroll-clean max-w-lg mx-auto px-4 py-3 space-y-3">
+            <div class="bg-zinc-900/90 border border-zinc-800 rounded-2xl p-3.5 space-y-2.5">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-xs font-bold text-white">Yaşam Evresi (Göz Rengi & Karakter)</h2>
+                    <span id="xpProgressText" class="text-[11px] font-mono-tech text-amber-400">XP: 120</span>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <button data-stage="1" class="stage-btn bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 rounded-xl p-2.5 text-left transition cursor-pointer">
+                        <div class="text-xs font-bold text-sky-400">1. Bebek</div>
+                        <div class="text-[10px] text-zinc-400">Meraklı • Mavi OLED</div>
+                    </button>
+                    <button data-stage="2" class="stage-btn bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 rounded-xl p-2.5 text-left transition cursor-pointer">
+                        <div class="text-xs font-bold text-cyan-400">2. Çırak</div>
+                        <div class="text-[10px] text-zinc-400">Oyunbaz • Camgöbeği</div>
+                    </button>
+                    <button data-stage="3" class="stage-btn bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 rounded-xl p-2.5 text-left transition cursor-pointer">
+                        <div class="text-xs font-bold text-emerald-400">3. Genç</div>
+                        <div class="text-[10px] text-zinc-400">Enerjik • Zümrüt</div>
+                    </button>
+                    <button data-stage="4" class="stage-btn bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 rounded-xl p-2.5 text-left transition cursor-pointer">
+                        <div class="text-xs font-bold text-amber-400">4. Usta AI</div>
+                        <div class="text-[10px] text-zinc-400">Bilge • Altın/Amber</div>
+                    </button>
+                </div>
+            </div>
+
+            <div class="bg-zinc-900/90 border border-zinc-800 rounded-2xl p-3.5 space-y-2">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-xs font-bold text-cyan-400 font-mono-tech">Serial Monitor (115200 baud)</h2>
+                    <button id="btnClearLog" class="text-[11px] text-zinc-400 hover:text-white cursor-pointer">Temizle</button>
+                </div>
+                <div id="logBox" class="scroll-clean bg-[#090b0f] border border-zinc-800 rounded-xl p-2.5 h-36 overflow-y-auto font-mono-tech text-[10px] leading-relaxed space-y-1 text-zinc-300"></div>
+            </div>
+
+            <button id="btnResetSave" class="w-full bg-zinc-900 hover:bg-rose-950/60 border border-zinc-800 hover:border-rose-500/40 text-rose-400 text-xs font-semibold py-2.5 rounded-2xl transition cursor-pointer">
+                🗑️ Tüm Kayıtlı Verileri Sıfırla
+            </button>
+        </section>
+
+    </main>
+
+    <!-- ALT SABİT NAVİGASYON BARI -->
+    <nav class="shrink-0 bg-[#12151c]/95 border-t border-zinc-800/90 px-2 py-1.5 backdrop-blur-md z-20">
+        <div class="max-w-lg mx-auto grid grid-cols-4 gap-1">
+            <button data-tab="robot" class="nav-btn py-1.5 rounded-xl flex flex-col items-center gap-0.5 text-rose-400 bg-rose-500/10 transition cursor-pointer">
+                <span class="text-base leading-none">🤖</span>
+                <span class="text-[10px] font-semibold">Ökkeş</span>
+            </button>
+            <button data-tab="assistant" class="nav-btn py-1.5 rounded-xl flex flex-col items-center gap-0.5 text-zinc-400 hover:text-zinc-200 transition cursor-pointer">
+                <span class="text-base leading-none">✨</span>
+                <span class="text-[10px] font-medium">Asistan</span>
+            </button>
+            <button data-tab="journal" class="nav-btn py-1.5 rounded-xl flex flex-col items-center gap-0.5 text-zinc-400 hover:text-zinc-200 transition cursor-pointer">
+                <span class="text-base leading-none">📓</span>
+                <span class="text-[10px] font-medium">Günlük</span>
+            </button>
+            <button data-tab="system" class="nav-btn py-1.5 rounded-xl flex flex-col items-center gap-0.5 text-zinc-400 hover:text-zinc-200 transition cursor-pointer">
+                <span class="text-base leading-none">⚙️</span>
+                <span class="text-[10px] font-medium">Sistem</span>
+            </button>
+        </div>
     </nav>
-  </main>
 
-  <section id="panel" class="panel" hidden>
-    <div class="panel-card" role="dialog" aria-modal="true" aria-labelledby="panelTitle">
-      <div class="panel-head">
-        <h2 id="panelTitle"></h2>
-        <button id="panelClose" class="close" type="button" aria-label="Kapat">✕</button>
-      </div>
-      <div id="panelBody"></div>
+    <!-- GITHUB & PWA KURULUM MODALI -->
+    <div id="pwaModal" class="hidden fixed inset-0 bg-black/75 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-[#151821] border border-zinc-700 rounded-3xl max-w-sm w-full p-5 space-y-3 shadow-2xl">
+            <div class="flex items-center justify-between">
+                <h3 class="text-sm font-bold text-white">📲 Telefona Kurulum (GitHub Pages)</h3>
+                <button id="btnCloseModal" class="text-zinc-400 hover:text-white text-lg leading-none cursor-pointer">×</button>
+            </div>
+            <ol class="text-xs text-zinc-300 space-y-2 list-decimal list-inside leading-relaxed">
+                <li>Bu dosyayı <strong><code>index.html</code></strong> adıyla kaydet.</li>
+                <li>GitHub'da yeni bir depo oluşturup dosyayı yükle.</li>
+                <li><strong>Settings → Pages</strong> kısmından <code>main</code> dalını seç ve yayınla.</li>
+                <li>Açılan linki telefonunda açıp <strong>"Ana Ekrana Ekle"</strong> de.</li>
+            </ol>
+            <button id="btnOkModal" class="w-full bg-rose-600 hover:bg-rose-500 text-white text-xs font-semibold py-2.5 rounded-2xl cursor-pointer">Anladım</button>
+        </div>
     </div>
-  </section>
 
-  <script src="js/core.js"></script>
-  <script src="js/face.js"></script>
-  <script src="js/weather.js"></script>
-  <script src="js/app.js"></script>
+    <script>
+        // --- 0. GÖMÜLÜ PWA MANIFEST ---
+        try {
+            const manifest = {
+                name: 'Ökkeş Naz - Masaüstü Robot',
+                short_name: 'Ökkeş Naz',
+                start_url: '.',
+                display: 'standalone',
+                background_color: '#0d0f14',
+                theme_color: '#dc2626',
+                icons: []
+            };
+            const blob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+            const link = document.createElement('link');
+            link.rel = 'manifest';
+            link.href = URL.createObjectURL(blob);
+            document.head.appendChild(link);
+        } catch (e) {}
+
+        // --- 1. WEB AUDIO SENTEZLEYİCİ ---
+        let audioCtx = null;
+        let muted = false;
+
+        function playTone(freq, dur = 0.1, type = 'sine', delay = 0, vol = 0.06, endFreq = null) {
+            if (muted) return;
+            try {
+                if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+                const t = audioCtx.currentTime + delay;
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, t);
+                if (endFreq) osc.frequency.exponentialRampToValueAtTime(endFreq, t + dur);
+                gain.gain.setValueAtTime(0.001, t);
+                gain.gain.exponentialRampToValueAtTime(vol, t + 0.015);
+                gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(t);
+                osc.stop(t + dur + 0.02);
+            } catch (e) {}
+        }
+
+        const sfx = {
+            beep: () => playTone(680, 0.08, 'sine', 0, 0.05),
+            happy: () => { playTone(523, 0.09, 'sine', 0, 0.06); playTone(659, 0.09, 'sine', 0.08, 0.065); playTone(784, 0.14, 'triangle', 0.16, 0.07); },
+            dizzy: () => { [640, 480, 580, 420].forEach((f, i) => playTone(f, 0.08, 'triangle', i * 0.07, 0.05)); },
+            puke: () => {
+                playTone(220, 0.25, 'sawtooth', 0, 0.06, 95);
+                playTone(170, 0.28, 'sawtooth', 0.18, 0.055, 70);
+                playTone(130, 0.22, 'square', 0.36, 0.04, 55);
+            },
+            angry: () => { playTone(210, 0.14, 'sawtooth', 0, 0.055, 160); playTone(185, 0.18, 'sawtooth', 0.15, 0.06, 130); },
+            sad: () => { playTone(440, 0.22, 'sine', 0, 0.05, 340); playTone(340, 0.32, 'sine', 0.22, 0.045, 250); },
+            shock: () => { playTone(320, 0.12, 'triangle', 0, 0.07, 920); },
+            clean: () => { playTone(587, 0.08, 'sine', 0, 0.06); playTone(880, 0.12, 'sine', 0.08, 0.065); },
+            sleep: () => { playTone(440, 0.18, 'sine', 0, 0.045); playTone(310, 0.28, 'sine', 0.16, 0.04); },
+            evolve: () => { [523, 659, 784, 1046].forEach((f, i) => playTone(f, 0.12, 'triangle', i * 0.07, 0.065)); }
+        };
+
+        // --- 2. DURUM & HAFIZA ---
+        const stageInfo = {
+            1: { name: 'Evre 1: Bebek', eyeColor: '#38bdf8' },
+            2: { name: 'Evre 2: Çırak', eyeColor: '#22d3ee' },
+            3: { name: 'Evre 3: Genç', eyeColor: '#34d399' },
+            4: { name: 'Evre 4: Usta AI', eyeColor: '#fbbf24' }
+        };
+
+        let saved = {};
+        try { saved = JSON.parse(localStorage.getItem('okkes_naz_save') || '{}'); } catch (e) {}
+
+        const state = {
+            stage: saved.stage || 1,
+            happiness: typeof saved.happiness === 'number' ? saved.happiness : 80,
+            xp: typeof saved.xp === 'number' ? saved.xp : 120,
+            battery: typeof saved.battery === 'number' ? saved.battery : 92,
+            charging: false,
+            gaze: true,
+            mood: 'IDLE',
+            moodTimeout: null,
+            subtitle: '',
+            shakeCount: 0,
+            lastShakeTime: 0,
+            mouseX: 0,
+            mouseY: 0,
+            eyeX: 0,
+            eyeY: 0,
+            blinkVal: 0,
+            isBlinking: false,
+            blinkTimer: 2.2,
+            particles: [],
+            pukeDrops: [],
+            tears: []
+        };
+
+        let chatHistory = [];
+        try {
+            chatHistory = JSON.parse(localStorage.getItem('okkes_naz_chat') || 'null') || [
+                { role: 'bot', text: 'Selam! Ben Ökkeş Naz. Beni sevebilirsin ama çok sallama, midem bulanıyor!' }
+            ];
+        } catch (e) { chatHistory = [{ role: 'bot', text: 'Selam! Ben Ökkeş Naz.' }]; }
+
+        let notes = [];
+        try { notes = JSON.parse(localStorage.getItem('okkes_naz_notes') || '[]'); } catch (e) {}
+
+        function persist() {
+            try {
+                localStorage.setItem('okkes_naz_save', JSON.stringify({
+                    stage: state.stage, happiness: Math.round(state.happiness), xp: state.xp, battery: Math.round(state.battery)
+                }));
+                localStorage.setItem('okkes_naz_chat', JSON.stringify(chatHistory.slice(-40)));
+                localStorage.setItem('okkes_naz_notes', JSON.stringify(notes));
+            } catch (e) {}
+        }
+
+        function addLog(tag, msg, color = 'text-zinc-300') {
+            const box = document.getElementById('logBox');
+            const now = new Date();
+            const ts = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}:${String(now.getSeconds()).padStart(2,'0')}`;
+            const line = document.createElement('div');
+            line.innerHTML = `<span class="text-zinc-500">[${ts}]</span> <span class="text-cyan-400 font-semibold">[${tag}]</span> <span class="${color}">${msg}</span>`;
+            box.appendChild(line);
+            while (box.children.length > 40) box.removeChild(box.firstChild);
+            box.scrollTop = box.scrollHeight;
+        }
+
+        function updateUI() {
+            const info = stageInfo[state.stage] || stageInfo[1];
+            document.getElementById('stageBadge').textContent = info.name;
+            document.getElementById('topLove').textContent = `❤️ ${Math.round(state.happiness)}%`;
+            document.getElementById('topBat').textContent = `${state.charging ? '⚡' : '🔋'} ${Math.round(state.battery)}%`;
+            document.getElementById('topXp').textContent = `XP ${state.xp}`;
+            document.getElementById('xpProgressText').textContent = `XP: ${state.xp}`;
+
+            const led = document.getElementById('chargeLed');
+            led.className = state.charging
+                ? 'w-1.5 h-4 rounded-full bg-emerald-400 shadow-[0_0_10px_#34d399] animate-pulse absolute right-2 top-1/2 -translate-y-1/2'
+                : 'w-1.5 h-4 rounded-full bg-zinc-800 border border-zinc-700 absolute right-2 top-1/2 -translate-y-1/2';
+
+            document.getElementById('sleepIcon').textContent = state.mood === 'SLEEPY' ? '☀️' : '💤';
+            document.getElementById('sleepLabel').textContent = state.mood === 'SLEEPY' ? 'Uyandır' : 'Uyut';
+
+            document.querySelectorAll('.stage-btn').forEach(btn => {
+                const active = Number(btn.dataset.stage) === state.stage;
+                btn.classList.toggle('border-rose-500', active);
+                btn.classList.toggle('bg-zinc-700/80', active);
+            });
+            persist();
+        }
+
+        function gainXp(amount) {
+            state.xp += amount;
+            if (state.stage === 1 && state.xp >= 250) { state.stage = 2; sfx.evolve(); addLog('EVRİM', 'Çırak evresine geçti!', 'text-cyan-400'); }
+            else if (state.stage === 2 && state.xp >= 500) { state.stage = 3; sfx.evolve(); addLog('EVRİM', 'Genç evresine geçti!', 'text-emerald-400'); }
+            else if (state.stage === 3 && state.xp >= 900) { state.stage = 4; sfx.evolve(); addLog('EVRİM', 'Usta AI evresine ulaştı!', 'text-amber-400'); }
+            updateUI();
+        }
+
+        function setMood(mood, ms = 0, msg = null, sub = '') {
+            clearTimeout(state.moodTimeout);
+            state.mood = mood;
+            state.subtitle = sub;
+            if (msg) document.getElementById('statusMsg').textContent = msg;
+            updateUI();
+            if (ms > 0) {
+                state.moodTimeout = setTimeout(() => {
+                    if (state.mood === mood) {
+                        state.mood = 'IDLE';
+                        state.subtitle = '';
+                        document.getElementById('statusMsg').textContent = '✨ Başını okşa, ekrana dokun veya duygularını dene';
+                        updateUI();
+                    }
+                }, ms);
+            }
+        }
+
+        // --- 3. SEKME GEÇİŞLERİ ---
+        const tabs = {
+            robot: document.getElementById('tabRobot'),
+            assistant: document.getElementById('tabAssistant'),
+            journal: document.getElementById('tabJournal'),
+            system: document.getElementById('tabSystem')
+        };
+
+        document.querySelectorAll('.nav-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const target = btn.dataset.tab;
+                Object.keys(tabs).forEach(k => tabs[k].classList.toggle('hidden', k !== target));
+                document.querySelectorAll('.nav-btn').forEach(b => {
+                    const isAct = b === btn;
+                    b.className = `nav-btn py-1.5 rounded-xl flex flex-col items-center gap-0.5 transition cursor-pointer ${
+                        isAct ? 'text-rose-400 bg-rose-500/10' : 'text-zinc-400 hover:text-zinc-200'
+                    }`;
+                });
+                if (target === 'robot') setTimeout(resize, 30);
+            });
+        });
+
+        // --- 4. ASİSTAN & GÜNLÜK ---
+        function renderChat() {
+            const box = document.getElementById('chatBox');
+            box.innerHTML = '';
+            chatHistory.forEach(m => {
+                const div = document.createElement('div');
+                div.className = m.role === 'user'
+                    ? 'ml-auto max-w-[82%] bg-rose-600/90 text-white text-xs px-3.5 py-2 rounded-2xl rounded-br-md shadow'
+                    : 'mr-auto max-w-[86%] bg-zinc-900 border border-zinc-800 text-zinc-200 text-xs px-3.5 py-2 rounded-2xl rounded-bl-md';
+                div.textContent = m.text;
+                box.appendChild(div);
+            });
+            box.scrollTop = box.scrollHeight;
+            persist();
+        }
+
+        function botReply(input) {
+            const q = input.toLowerCase();
+            if (q.includes('hava')) return 'Kayseri bugün 8°C ve parçalı bulutlu görünüyor. Montunu almayı unutma 🌤️';
+            if (q.includes('saat')) return `Şu an saat ${new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })}.`;
+            if (q.includes('şaka')) return 'ESP32 neden üşümüş? Çünkü Wi-Fi penceresi açık kalmış! 😆';
+            if (q.includes('nasıl')) return `Mutluluğum %${Math.round(state.happiness)}! Beni çok sallamazsan çok iyiyim.`;
+            if (q.includes('iyi gece')) return 'İyi geceler! Yarın akşam görüşürüz 🌙';
+            return 'Anladım! Notumu aldım ✨';
+        }
+
+        function sendChat(text) {
+            const val = text.trim();
+            if (!val) return;
+            chatHistory.push({ role: 'user', text: val });
+            renderChat();
+            sfx.beep();
+            gainXp(6);
+            setTimeout(() => {
+                const reply = botReply(val);
+                chatHistory.push({ role: 'bot', text: reply });
+                renderChat();
+                sfx.happy();
+                setMood('SPEAKING', 2800, `🔊 "${reply}"`, reply.slice(0, 26));
+            }, 350);
+        }
+
+        document.getElementById('chatForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const inp = document.getElementById('chatInput');
+            sendChat(inp.value);
+            inp.value = '';
+        });
+        document.querySelectorAll('.quick-q').forEach(b => b.addEventListener('click', () => sendChat(b.dataset.q)));
+
+        function renderNotes() {
+            const list = document.getElementById('notesList');
+            list.innerHTML = '';
+            if (notes.length === 0) {
+                list.innerHTML = '<div class="text-center text-xs text-zinc-500 py-8">Henüz akşam notu eklemedin ✨</div>';
+                persist();
+                return;
+            }
+            notes.forEach((n, idx) => {
+                const row = document.createElement('div');
+                row.className = 'flex items-center justify-between gap-2 bg-zinc-900/90 border border-zinc-800 rounded-2xl px-3.5 py-2.5';
+                const left = document.createElement('button');
+                left.className = `flex-1 text-left text-xs flex items-center gap-2 cursor-pointer ${n.done ? 'line-through text-zinc-500' : 'text-zinc-200'}`;
+                left.innerHTML = `<span>${n.done ? '✅' : '⬜'}</span><span class="truncate">${n.text}</span>`;
+                left.addEventListener('click', () => { notes[idx].done = !notes[idx].done; sfx.beep(); renderNotes(); });
+                const del = document.createElement('button');
+                del.className = 'text-zinc-500 hover:text-rose-400 text-xs px-1.5 cursor-pointer';
+                del.textContent = '✕';
+                del.addEventListener('click', () => { notes.splice(idx, 1); renderNotes(); });
+                row.appendChild(left);
+                row.appendChild(del);
+                list.appendChild(row);
+            });
+            persist();
+        }
+
+        document.getElementById('noteForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const inp = document.getElementById('noteInput');
+            const val = inp.value.trim();
+            if (!val) return;
+            notes.unshift({ text: val, done: false });
+            inp.value = '';
+            sfx.beep();
+            gainXp(8);
+            renderNotes();
+        });
+
+        // --- 5. ROBOT ETKİLEŞİMLERİ (KUSMA & TÜM DUYGULAR) ---
+        const canvas = document.getElementById('oledCanvas');
+        const ctx = canvas.getContext('2d');
+        const touchPad = document.getElementById('touchPad');
+        const robotBox = document.getElementById('robotBox');
+
+        function resize() {
+            const rect = canvas.parentElement.getBoundingClientRect();
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            if (rect.width > 0 && rect.height > 0) {
+                canvas.width = Math.max(128, Math.floor(rect.width * dpr));
+                canvas.height = Math.max(64, Math.floor(rect.height * dpr));
+            }
+        }
+        window.addEventListener('resize', resize);
+        resize();
+
+        function spawnHeart() {
+            state.particles.push({
+                x: canvas.width * (0.2 + Math.random() * 0.6),
+                y: canvas.height * 0.65,
+                vy: -45 - Math.random() * 25,
+                alpha: 1,
+                size: 16 + Math.random() * 8
+            });
+        }
+
+        function spawnPukeBurst() {
+            for (let i = 0; i < 24; i++) {
+                state.pukeDrops.push({
+                    x: canvas.width * 0.5 + (Math.random() - 0.5) * 18,
+                    y: canvas.height * 0.58,
+                    vx: (Math.random() - 0.5) * 90,
+                    vy: 20 + Math.random() * 75,
+                    r: 4 + Math.random() * 8,
+                    alpha: 1
+                });
+            }
+        }
+
+        function triggerPuke() {
+            state.happiness = Math.max(5, state.happiness - 14);
+            sfx.puke();
+            spawnPukeBurst();
+            robotBox.classList.remove('animate-shake');
+            void robotBox.offsetWidth;
+            robotBox.classList.add('animate-shake');
+            setMood('PUKE', 0, '🤮 BLÖÖRGH! Çok salladın, Ökkeş Naz kustu... "Temizle"ye bas!');
+            addLog('MPU6050', 'Aşırı sarsıntı -> KUSMA MODU (PUKE)', 'text-lime-400');
+        }
+
+        function doPet() {
+            if (state.mood === 'PUKE') {
+                sfx.clean();
+                state.pukeDrops = [];
+                setMood('HAPPY', 2200, '🧻 Temizlendi! Oh be, kendine geldi.');
+                return;
+            }
+            state.happiness = Math.min(100, state.happiness + 6);
+            sfx.happy();
+            spawnHeart();
+            spawnHeart();
+            setMood('LOVE', 2400, '🥰 Mrrr... Ökkeş Naz başını okşamanı çok sevdi!');
+            gainXp(12);
+            addLog('TTP223B', 'Dokunma algılandı -> LOVE (+12 XP)', 'text-rose-400');
+        }
+
+        touchPad.addEventListener('pointerdown', () => {
+            touchPad.classList.add('touch-active');
+            robotBox.classList.add('pet-squish');
+            doPet();
+        });
+        window.addEventListener('pointerup', () => {
+            touchPad.classList.remove('touch-active');
+            robotBox.classList.remove('pet-squish');
+        });
+
+        document.getElementById('screenWrap').addEventListener('click', () => {
+            sfx.shock();
+            setMood('SHOCKED', 1600, '😳 Hop! Ekrana ani dokundun, çok şaşırdı.');
+            gainXp(4);
+        });
+
+        document.getElementById('btnPet').addEventListener('click', doPet);
+        document.getElementById('btnClean').addEventListener('click', () => {
+            state.pukeDrops = [];
+            state.tears = [];
+            state.shakeCount = 0;
+            sfx.clean();
+            state.happiness = Math.min(100, state.happiness + 5);
+            setMood('HAPPY', 2000, '🧻 Pırıl pırıl oldu! Ökkeş Naz teşekkür ediyor.');
+            addLog('SYS', 'Ekran temizlendi -> HAPPY', 'text-emerald-400');
+        });
+
+        document.getElementById('btnShake').addEventListener('click', () => {
+            const now = Date.now();
+            if (now - state.lastShakeTime > 9000) state.shakeCount = 0;
+            state.lastShakeTime = now;
+            state.shakeCount++;
+
+            if (state.shakeCount >= 2) {
+                state.shakeCount = 0;
+                triggerPuke();
+                return;
+            }
+
+            robotBox.classList.remove('animate-shake');
+            void robotBox.offsetWidth;
+            robotBox.classList.add('animate-shake');
+            sfx.dizzy();
+            setMood('DIZZY', 3000, '😵 Ayy başım döndü! Bir daha sallarsan kusacağım!');
+            addLog('MPU6050', 'Sarsıntı algılandı -> DIZZY (1/2)', 'text-amber-400');
+        });
+
+        document.getElementById('btnPuke').addEventListener('click', triggerPuke);
+        document.getElementById('btnAngry').addEventListener('click', () => {
+            state.happiness = Math.max(5, state.happiness - 6);
+            sfx.angry();
+            setMood('ANGRY', 2600, '😠 Hımm! Ökkeş Naz çok kızdı, kaşları çatıldı.');
+            addLog('MOOD', 'Kızgın ifade tetiklendi -> ANGRY', 'text-red-400');
+        });
+        document.getElementById('btnSad').addEventListener('click', () => {
+            state.happiness = Math.max(5, state.happiness - 5);
+            sfx.sad();
+            setMood('SAD', 3200, '😢 Ökkeş Naz üzüldü... Onu biraz sevsen iyi olur.');
+            addLog('MOOD', 'Üzgün ifade tetiklendi -> SAD', 'text-sky-400');
+        });
+        document.getElementById('btnShock').addEventListener('click', () => {
+            sfx.shock();
+            setMood('SHOCKED', 2200, '😳 Vaaay! Çok şaşırdı.');
+            addLog('MOOD', 'Şaşkın ifade tetiklendi -> SHOCKED', 'text-amber-300');
+        });
+
+        document.getElementById('btnVoice').addEventListener('click', () => {
+            sfx.beep();
+            setMood('SPEAKING', 2600, '🎙️ "Seni dinliyorum! Asistan sekmesinden de yazabilirsin."', 'Dinliyorum...');
+            gainXp(6);
+        });
+        document.getElementById('btnCharge').addEventListener('click', () => {
+            state.charging = !state.charging;
+            if (state.charging) {
+                sfx.happy();
+                setMood('HAPPY', 2000, '⚡ Type-C bağlandı! Şarj oluyor.');
+            } else {
+                document.getElementById('statusMsg').textContent = '🔋 Pil beslemesine geçildi.';
+            }
+            updateUI();
+        });
+        document.getElementById('btnWeather').addEventListener('click', () => {
+            sfx.beep();
+            setMood('WEATHER', 4200, '🌤️ Kayseri hava durumu ekranda.', 'Kayseri 8°C');
+        });
+        document.getElementById('btnClock').addEventListener('click', () => {
+            sfx.beep();
+            setMood('CLOCK', 4200, '🕒 Dijital saat modu aktif.');
+        });
+        document.getElementById('btnSleep').addEventListener('click', () => {
+            if (state.mood === 'SLEEPY') {
+                sfx.happy();
+                setMood('IDLE', 0, '☀️ Günaydın! Ökkeş Naz uyandı.');
+            } else {
+                sfx.sleep();
+                setMood('SLEEPY', 0, '💤 İyi uykular... Uyandırmak için dokun.');
+            }
+        });
+
+        document.querySelectorAll('.stage-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                state.stage = Number(btn.dataset.stage);
+                sfx.evolve();
+                updateUI();
+            });
+        });
+
+        document.getElementById('btnMute').addEventListener('click', () => {
+            muted = !muted;
+            document.getElementById('muteIcon').textContent = muted ? '🔇' : '🔊';
+        });
+        document.getElementById('btnClearLog').addEventListener('click', () => {
+            document.getElementById('logBox').innerHTML = '';
+        });
+        document.getElementById('btnResetSave').addEventListener('click', () => {
+            try { localStorage.clear(); } catch (e) {}
+            state.stage = 1; state.happiness = 80; state.xp = 120; state.battery = 92;
+            state.pukeDrops = [];
+            renderChat(); renderNotes(); updateUI();
+        });
+
+        const pwaModal = document.getElementById('pwaModal');
+        document.getElementById('btnPwaInfo').addEventListener('click', () => pwaModal.classList.remove('hidden'));
+        document.getElementById('btnCloseModal').addEventListener('click', () => pwaModal.classList.add('hidden'));
+        document.getElementById('btnOkModal').addEventListener('click', () => pwaModal.classList.add('hidden'));
+
+        window.addEventListener('pointermove', (e) => {
+            const rect = canvas.getBoundingClientRect();
+            if (!rect.width) return;
+            state.mouseX = Math.max(-1, Math.min(1, (e.clientX - (rect.left + rect.width / 2)) / (window.innerWidth * 0.45)));
+            state.mouseY = Math.max(-1, Math.min(1, (e.clientY - (rect.top + rect.height / 2)) / (window.innerHeight * 0.45)));
+        });
+
+        // --- 6. OLED RENDER DÖNGÜSÜ ---
+        function drawHeart(x, y, s, a, color) {
+            ctx.save();
+            ctx.globalAlpha = a;
+            ctx.fillStyle = color;
+            ctx.beginPath();
+            ctx.moveTo(x, y + s * 0.3);
+            ctx.bezierCurveTo(x, y, x - s / 2, y, x - s / 2, y + s * 0.3);
+            ctx.bezierCurveTo(x - s / 2, y + s * 0.65, x, y + s * 0.85, x, y + s);
+            ctx.bezierCurveTo(x, y + s * 0.85, x + s / 2, y + s * 0.65, x + s / 2, y + s * 0.3);
+            ctx.bezierCurveTo(x + s / 2, y, x, y, x, y + s * 0.3);
+            ctx.fill();
+            ctx.restore();
+        }
+
+        let lastTime = performance.now();
+        let chargeTimer = 0;
+
+        function loop(now) {
+            const dt = Math.min((now - lastTime) / 1000, 0.05);
+            lastTime = now;
+            const t = now / 1000;
+
+            chargeTimer += dt;
+            if (chargeTimer >= 2.0) {
+                chargeTimer = 0;
+                if (state.charging && state.battery < 100) {
+                    state.battery = Math.min(100, state.battery + 1);
+                    updateUI();
+                }
+            }
+
+            const w = canvas.width;
+            const h = canvas.height;
+            const color = (stageInfo[state.stage] || stageInfo[1]).eyeColor;
+
+            ctx.fillStyle = '#03070b';
+            ctx.fillRect(0, 0, w, h);
+
+            if (state.charging) {
+                ctx.fillStyle = '#34d399';
+                ctx.font = `bold ${Math.max(10, Math.round(h * 0.09))}px "JetBrains Mono", monospace`;
+                ctx.fillText('⚡CHG', w * 0.05, h * 0.14);
+            }
+
+            const tx = state.gaze && state.mood !== 'SLEEPY' ? state.mouseX * (w * 0.1) : 0;
+            const ty = state.gaze && state.mood !== 'SLEEPY' ? state.mouseY * (h * 0.08) : 0;
+            state.eyeX += (tx - state.eyeX) * Math.min(1, dt * 10);
+            state.eyeY += (ty - state.eyeY) * Math.min(1, dt * 10);
+
+            state.blinkTimer -= dt;
+            if (!state.isBlinking && state.blinkTimer <= 0) {
+                state.isBlinking = true;
+                state.blinkVal = 0;
+            }
+            if (state.isBlinking) {
+                state.blinkVal += dt * 11;
+                if (state.blinkVal >= 2) {
+                    state.blinkVal = 0;
+                    state.isBlinking = false;
+                    state.blinkTimer = 2.2 + Math.random() * 2.8;
+                }
+            }
+            const blinkFactor = state.blinkVal <= 1 ? state.blinkVal : (2 - state.blinkVal);
+
+            const cx = w / 2 + state.eyeX;
+            const cy = h / 2 + state.eyeY;
+            const ew = w * 0.2;
+            const eh = h * 0.42;
+            const sp = w * 0.18;
+
+            ctx.shadowColor = color;
+            ctx.shadowBlur = 14;
+            ctx.fillStyle = color;
+
+            if (state.mood === 'WEATHER') {
+                ctx.shadowBlur = 6;
+                ctx.textAlign = 'center';
+                ctx.font = `bold ${Math.round(h * 0.16)}px "JetBrains Mono", monospace`;
+                ctx.fillText('🌤️ 8°C', w / 2, h * 0.46);
+                ctx.font = `600 ${Math.round(h * 0.09)}px "Inter", sans-serif`;
+                ctx.fillText('KAYSERİ • PARÇALI BULUTLU', w / 2, h * 0.68);
+                ctx.textAlign = 'start';
+            } else if (state.mood === 'CLOCK') {
+                ctx.shadowBlur = 8;
+                ctx.textAlign = 'center';
+                ctx.font = `bold ${Math.round(h * 0.22)}px "JetBrains Mono", monospace`;
+                ctx.fillText(new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit', second: '2-digit' }), w / 2, h * 0.56);
+                ctx.textAlign = 'start';
+            } else if (state.mood === 'PUKE') {
+                // Yeşilimsi mide bulantısı yüzü + sürekli akan kusma dalgası
+                ctx.shadowColor = '#84cc16';
+                ctx.strokeStyle = '#a3e635';
+                ctx.lineWidth = Math.max(6, ew * 0.15);
+                ctx.lineCap = 'round';
+                // Sıkılmış > < gözler
+                ctx.beginPath();
+                ctx.moveTo(cx - sp - ew * 0.35, cy - eh * 0.22);
+                ctx.lineTo(cx - sp + ew * 0.25, cy - eh * 0.02);
+                ctx.lineTo(cx - sp - ew * 0.35, cy + eh * 0.18);
+                ctx.moveTo(cx + sp + ew * 0.35, cy - eh * 0.22);
+                ctx.lineTo(cx + sp - ew * 0.25, cy - eh * 0.02);
+                ctx.lineTo(cx + sp + ew * 0.35, cy + eh * 0.18);
+                ctx.stroke();
+
+                // Yeşil dijital kusma şelalesi
+                ctx.fillStyle = '#84cc16';
+                const streamW = w * 0.2 + Math.sin(t * 22) * 6;
+                ctx.beginPath();
+                ctx.roundRect(cx - streamW / 2, cy + eh * 0.25, streamW, h * 0.55, 10);
+                ctx.fill();
+
+                // Damlacıklar
+                if (Math.random() < 0.45) {
+                    state.pukeDrops.push({
+                        x: cx + (Math.random() - 0.5) * streamW,
+                        y: cy + eh * 0.32,
+                        vx: (Math.random() - 0.5) * 45,
+                        vy: 50 + Math.random() * 60,
+                        r: 3 + Math.random() * 6,
+                        alpha: 1
+                    });
+                }
+            } else if (state.mood === 'ANGRY') {
+                ctx.shadowColor = '#ef4444';
+                ctx.fillStyle = '#f87171';
+                // Kızgın kaşlı gözler
+                ctx.beginPath();
+                ctx.moveTo(cx - sp - ew / 2, cy - eh * 0.35);
+                ctx.lineTo(cx - sp + ew / 2, cy - eh * 0.05);
+                ctx.lineTo(cx - sp + ew / 2, cy + eh * 0.32);
+                ctx.lineTo(cx - sp - ew / 2, cy + eh * 0.32);
+                ctx.closePath();
+                ctx.fill();
+
+                ctx.beginPath();
+                ctx.moveTo(cx + sp + ew / 2, cy - eh * 0.35);
+                ctx.lineTo(cx + sp - ew / 2, cy - eh * 0.05);
+                ctx.lineTo(cx + sp - ew / 2, cy + eh * 0.32);
+                ctx.lineTo(cx + sp + ew / 2, cy + eh * 0.32);
+                ctx.closePath();
+                ctx.fill();
+            } else if (state.mood === 'SAD') {
+                ctx.shadowColor = '#38bdf8';
+                ctx.fillStyle = '#38bdf8';
+                ctx.beginPath();
+                ctx.roundRect(cx - sp - ew / 2, cy - eh * 0.05, ew, eh * 0.35, 10);
+                ctx.roundRect(cx + sp - ew / 2, cy - eh * 0.05, ew, eh * 0.35, 10);
+                ctx.fill();
+                // Gözyaşı damlaları
+                if (Math.random() < 0.08) {
+                    state.tears.push({ x: Math.random() < 0.5 ? cx - sp : cx + sp, y: cy + eh * 0.3, vy: 55, a: 1 });
+                }
+            } else if (state.mood === 'SHOCKED') {
+                const rad = ew * 0.56;
+                ctx.beginPath();
+                ctx.arc(cx - sp, cy, rad, 0, Math.PI * 2);
+                ctx.arc(cx + sp, cy, rad, 0, Math.PI * 2);
+                ctx.fill();
+            } else if (state.mood === 'HAPPY') {
+                ctx.strokeStyle = color;
+                ctx.lineWidth = Math.max(7, ew * 0.16);
+                ctx.lineCap = 'round';
+                [cx - sp, cx + sp].forEach(ex => {
+                    ctx.beginPath();
+                    ctx.arc(ex, cy + eh * 0.16, ew * 0.42, Math.PI * 1.12, Math.PI * 1.88);
+                    ctx.stroke();
+                });
+            } else if (state.mood === 'LOVE') {
+                const p = 1 + Math.sin(t * 9) * 0.08;
+                drawHeart(cx - sp, cy - eh * 0.35, ew * 0.95 * p, 1, color);
+                drawHeart(cx + sp, cy - eh * 0.35, ew * 0.95 * p, 1, color);
+            } else if (state.mood === 'DIZZY') {
+                ctx.strokeStyle = color;
+                ctx.lineWidth = Math.max(6, ew * 0.14);
+                ctx.lineCap = 'round';
+                [cx - sp, cx + sp].forEach(ex => {
+                    ctx.save();
+                    ctx.translate(ex, cy);
+                    ctx.rotate(t * 7);
+                    const r = ew * 0.34;
+                    ctx.beginPath();
+                    ctx.moveTo(-r, -r); ctx.lineTo(r, r);
+                    ctx.moveTo(r, -r); ctx.lineTo(-r, r);
+                    ctx.stroke();
+                    ctx.restore();
+                });
+            } else if (state.mood === 'SLEEPY') {
+                ctx.beginPath();
+                ctx.roundRect(cx - sp - ew / 2, cy + 4, ew, Math.max(7, eh * 0.12), 5);
+                ctx.roundRect(cx + sp - ew / 2, cy + 4, ew, Math.max(7, eh * 0.12), 5);
+                ctx.fill();
+            } else {
+                const curH = Math.max(7, eh * (1 - blinkFactor * 0.92));
+                const rad = Math.min(ew * 0.3, curH * 0.45);
+                ctx.beginPath();
+                ctx.roundRect(cx - sp - ew / 2, cy - curH / 2, ew, curH, rad);
+                ctx.roundRect(cx + sp - ew / 2, cy - curH / 2, ew, curH, rad);
+                ctx.fill();
+                if (state.mood === 'SPEAKING') {
+                    const mh = Math.max(5, h * 0.08 * (0.4 + 0.6 * Math.abs(Math.sin(t * 14))));
+                    ctx.beginPath();
+                    ctx.roundRect(cx - w * 0.06, cy + eh * 0.56 - mh / 2, w * 0.12, mh, 4);
+                    ctx.fill();
+                }
+            }
+
+            // Kusma damlacıkları çizimi
+            ctx.shadowBlur = 0;
+            for (let i = state.pukeDrops.length - 1; i >= 0; i--) {
+                const d = state.pukeDrops[i];
+                d.x += d.vx * dt;
+                d.y += d.vy * dt;
+                d.alpha -= dt * 0.7;
+                if (d.alpha <= 0 || d.y > h + 20) { state.pukeDrops.splice(i, 1); continue; }
+                ctx.save();
+                ctx.globalAlpha = d.alpha;
+                ctx.fillStyle = '#a3e635';
+                ctx.beginPath();
+                ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            }
+
+            // Gözyaşı damlaları çizimi
+            for (let i = state.tears.length - 1; i >= 0; i--) {
+                const tr = state.tears[i];
+                tr.y += tr.vy * dt;
+                tr.a -= dt * 0.9;
+                if (tr.a <= 0 || tr.y > h) { state.tears.splice(i, 1); continue; }
+                ctx.save();
+                ctx.globalAlpha = tr.a;
+                ctx.fillStyle = '#7dd3fc';
+                ctx.beginPath();
+                ctx.arc(tr.x, tr.y, 4.5, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            }
+
+            // Kalp parçacıkları çizimi
+            for (let i = state.particles.length - 1; i >= 0; i--) {
+                const p = state.particles[i];
+                p.y += p.vy * dt;
+                p.alpha -= dt * 0.85;
+                if (p.alpha <= 0) { state.particles.splice(i, 1); continue; }
+                drawHeart(p.x, p.y, p.size, p.alpha, color);
+            }
+
+            if (state.subtitle) {
+                ctx.fillStyle = 'rgba(3, 7, 11, 0.85)';
+                ctx.fillRect(0, h * 0.78, w, h * 0.22);
+                ctx.fillStyle = '#e0f2fe';
+                ctx.font = `600 ${Math.max(11, Math.round(h * 0.095))}px "Inter", sans-serif`;
+                ctx.textAlign = 'center';
+                ctx.fillText(state.subtitle, w / 2, h * 0.92, w * 0.92);
+                ctx.textAlign = 'start';
+            }
+
+            requestAnimationFrame(loop);
+        }
+
+        addLog('BOOT', 'Ökkeş Naz PWA (Kusma & Tüm Duygular) başlatıldı', 'text-emerald-400');
+        renderChat();
+        renderNotes();
+        updateUI();
+        requestAnimationFrame(loop);
+    </script>
 </body>
 </html>
