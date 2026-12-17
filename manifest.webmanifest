@@ -1,0 +1,15 @@
+{
+  "name": "Ökkeş Naz",
+  "short_name": "Ökkeş",
+  "description": "Robot arkadaşın: yüz ifadeleri, hava durumu, saat, sohbet ve günlük.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b0d12",
+  "theme_color": "#0b0d12",
+  "lang": "tr-TR",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

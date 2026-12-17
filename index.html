@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b0d12">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="description" content="Ökkeş Naz – robot arkadaşın: yüz ifadeleri, hava durumu, saat, sohbet ve günlük.">
+  <title>Ökkeş Naz</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main class="robot-app">
+
+    <header class="top">
+      <div class="avatar" aria-hidden="true">🤖</div>
+      <div class="who">
+        <div class="name-row">
+          <h1 id="name">Ökkeş Naz</h1>
+          <span id="stage" class="badge">Evre 1</span>
+        </div>
+        <div class="stats">
+          <span id="love">❤️ 80%</span> · <span id="battery">🔋 92%</span> · <span id="xp" class="xp">XP 120</span>
+        </div>
+      </div>
+      <button id="soundBtn" class="icon-btn" type="button" aria-label="Sesi kapat">🔊</button>
+    </header>
+
+    <div id="hint" class="hint" role="status" aria-live="polite">
+      Başını okşa, ekrana dokun veya aşağıdaki düğmeleri kullan.
+    </div>
+
+    <section class="frame" aria-label="Ökkeş Naz'ın yüzü">
+      <span class="tag">Simülasyon · ESP32'ye hazır</span>
+      <div id="screen" class="screen"></div>
+    </section>
+
+    <div class="grid">
+      <button class="btn sev" type="button" data-action="sev"><span class="i">💗</span>Sev</button>
+      <button class="btn salla" type="button" data-action="salla"><span class="i">😮</span>Salla</button>
+      <button class="btn konus" type="button" data-action="konus"><span class="i">🎙️</span>Konuş</button>
+      <button class="btn sarj" type="button" data-action="sarj" aria-pressed="false"><span class="i">⚡</span>Şarj</button>
+      <button class="btn hava" type="button" data-action="hava"><span class="i">🌤️</span>Hava</button>
+      <button class="btn saat" type="button" data-action="saat"><span class="i">🕒</span>Saat</button>
+      <button class="btn uyut" type="button" data-action="uyut" aria-pressed="false"><span class="i">💤</span>Uyut</button>
+      <button class="btn takip" type="button" data-action="takip" aria-pressed="true"><span class="i">👀</span>Takip</button>
+    </div>
+
+    <nav class="tabs" role="tablist" aria-label="Bölümler">
+      <button class="tab active" type="button" role="tab" aria-selected="true" data-tab="home"><span class="i">🤖</span>Ökkeş</button>
+      <button class="tab" type="button" role="tab" aria-selected="false" data-tab="chat"><span class="i">✨</span>Asistan</button>
+      <button class="tab" type="button" role="tab" aria-selected="false" data-tab="diary"><span class="i">📓</span>Günlük</button>
+      <button class="tab" type="button" role="tab" aria-selected="false" data-tab="system"><span class="i">⚙️</span>Sistem</button>
+    </nav>
+  </main>
+
+  <section id="panel" class="panel" hidden>
+    <div class="panel-card" role="dialog" aria-modal="true" aria-labelledby="panelTitle">
+      <div class="panel-head">
+        <h2 id="panelTitle"></h2>
+        <button id="panelClose" class="close" type="button" aria-label="Kapat">✕</button>
+      </div>
+      <div id="panelBody"></div>
+    </div>
+  </section>
+
+  <script src="js/core.js"></script>
+  <script src="js/face.js"></script>
+  <script src="js/weather.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
